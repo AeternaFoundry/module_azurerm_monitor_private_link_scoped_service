@@ -46,6 +46,22 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_private_link_scoped_services : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_private_link_scoped_services : (
+        (length(v.scope_name) >= 1 && length(v.scope_name) <= 255) && (can(regex("^[a-zA-Z0-9()-_.]*[a-zA-Z0-9_-]$", v.scope_name)))
+      )
+    ])
+    error_message = "all of: must be between 1 and 255 characters; only allows alphanumeric characters, periods, underscores, hyphens and parenthesis and cannot end in a period"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
